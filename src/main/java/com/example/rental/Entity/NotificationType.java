@@ -1,0 +1,16 @@
+package com.example.rental.entity;
+
+public enum NotificationType {
+    UNIT_ASSIGNED,
+    PAYMENT_RECEIVED,
+    BALANCE_UPDATE,
+    LEASE_ENDING,
+    TENANT_ACTIVATED,
+    RENT_CHARGE_ADDED,
+    TENANT_REPORT,
+    PAYMENT_OVERDUE,
+    PASSWORD_RESET,
+    MAINTENANCE_LINK,
+    MAINTENANCE_UPDATE,
+    OTHER
+}

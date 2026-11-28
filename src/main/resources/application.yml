@@ -1,0 +1,86 @@
+# Production configuration. Every secret comes from an environment variable.
+# Required variables with no default (JWT_SECRET) stop the app from starting when missing.
+
+spring:
+  application:
+    name: rentflow
+  flyway:
+    enabled: true
+    # true only for a database that already exists without a Flyway history table.
+    baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE:false}
+    baseline-version: 1
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DDL_AUTO:validate}
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: ${PORT:8080}
+  # Finish in-flight requests and notification sends before exiting.
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+jwt:
+  secretKey: ${JWT_SECRET}
+
+rentflow:
+  # Folder for property photos. Use an absolute path in production, outside the static folder,
+  # and back it up with the database.
+  uploads:
+    dir: ${UPLOAD_DIR:./uploads}
+  frontend:
+    base-url: ${FRONTEND_BASE_URL}
+  maintenance-link:
+    validity-months: 3
+  notifications:
+    # Dispatcher: how often to poll the outbox and how many messages per poll.
+    dispatch-interval-ms: 5000
+    dispatch-initial-delay-ms: 10000
+    batch-size: 20
+    # A claimed message that is not finished after this long is picked up again.
+    claim-timeout-seconds: 120
+    # Retries: waits base, 2*base, 4*base ... capped at max, then FAILED.
+    max-attempts: 6
+    retry-base-seconds: 30
+    retry-max-seconds: 3600
+    # How long a channel's circuit breaker stays open before a trial call.
+    breaker-open-seconds: 60
+    sms:
+      # Twilio. Trial accounts can only send to numbers verified in the Twilio console.
+      enabled: ${SMS_ENABLED}
+      default-country-code: ${SMS_DEFAULT_COUNTRY_CODE}
+      twilio:
+        account-sid: ${TWILIO_ACCOUNT_SID}
+        auth-token: ${TWILIO_AUTH_TOKEN}
+        from-number: ${TWILIO_FROM_NUMBER}
+        base-url: ${TWILIO_BASE_URL:https://api.twilio.com}
+    email:
+      # Brevo (free plan). EMAIL_FROM must be a sender address verified in Brevo.
+      enabled: ${EMAIL_ENABLED}
+      from: ${EMAIL_FROM}
+      brevo:
+        api-key: ${BREVO_API_KEY}
+        base-url: ${BREVO_BASE_URL:https://api.brevo.com}
+        sender-name: ${EMAIL_FROM_NAME:Rentflow}
