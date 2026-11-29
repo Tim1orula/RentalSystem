@@ -69,7 +69,7 @@ rentflow:
     breaker-open-seconds: 60
     sms:
       # Twilio. Trial accounts can only send to numbers verified in the Twilio console.
-      enabled: ${SMS_ENABLED}
+      enabled: ${SMS_ENABLED:false}
       default-country-code: ${SMS_DEFAULT_COUNTRY_CODE}
       twilio:
         account-sid: ${TWILIO_ACCOUNT_SID}
@@ -78,9 +78,10 @@ rentflow:
         base-url: ${TWILIO_BASE_URL:https://api.twilio.com}
     email:
       # Brevo (free plan). EMAIL_FROM must be a sender address verified in Brevo.
-      enabled: ${EMAIL_ENABLED}
+      enabled: ${EMAIL_ENABLED:true}
       from: ${EMAIL_FROM}
       brevo:
         api-key: ${BREVO_API_KEY}
         base-url: ${BREVO_BASE_URL:https://api.brevo.com}
         sender-name: ${EMAIL_FROM_NAME:Rentflow}
+ 
