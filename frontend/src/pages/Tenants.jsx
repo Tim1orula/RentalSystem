@@ -25,7 +25,6 @@ export default function Tenants() {
   return (
     <>
       <PageHead title="Tenants" subtitle="Residents and their contact details">
-        <Button onClick={() => openModal({ kind: 'form', config: tenantForm() })}><Plus size={18} /> Register tenant</Button>
       </PageHead>
       <Card className="p-0! overflow-hidden">
         <DataTable columns={columns} rows={data.tenants} empty="Tenants appear here once they have an active lease."
