@@ -22,7 +22,6 @@ public interface UnitRepository extends JpaRepository<Unit, Long> {
 
     /** Serializes lease creation for the same unit so two requests cannot both succeed. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"))
     @Query("SELECT u FROM Unit u WHERE u.id = :unitId")
     Optional<Unit> findByIdForUpdate(@Param("unitId") Long unitId);
 }

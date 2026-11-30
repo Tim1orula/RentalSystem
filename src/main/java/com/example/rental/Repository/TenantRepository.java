@@ -29,7 +29,6 @@ public interface TenantRepository extends JpaRepository<Tenant, Long> {
         @Param("landlordId") Long landlordId
     );
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"))
 @Query("""
     SELECT t FROM Tenant t
     WHERE t.id = :tenantId

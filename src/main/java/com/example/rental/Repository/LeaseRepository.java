@@ -37,7 +37,6 @@ public interface LeaseRepository extends JpaRepository<Lease, Long> {
 
     /** Locks a lease for its landlord; used to serialize token re-issuing. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"))
     @Query("SELECT l FROM Lease l WHERE l.id = :leaseId AND l.unit.property.landlord.id = :landlordId")
     Optional<Lease> findByIdForUpdateAndLandlord(
         @Param("leaseId") Long leaseId,
