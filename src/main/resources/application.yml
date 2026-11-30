@@ -84,4 +84,6 @@ rentflow:
         api-key: ${BREVO_API_KEY}
         base-url: ${BREVO_BASE_URL:https://api.brevo.com}
         sender-name: ${EMAIL_FROM_NAME:Rentflow}
- 
+springdoc:
+  api-docs:
+    enabled: false
