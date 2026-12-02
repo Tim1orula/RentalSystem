@@ -45,12 +45,14 @@ public class TenantAccountService {
 
     /**
      * Activates a tenant account. Succeeds only when a tenant the landlord has
-     * already added matches the phone or email AND the national ID.
+     * already added matches the phone, the national ID, and (if the record has one)
+     * the email.
      */
     @Transactional
     public TenantAccountResponse register(TenantRegisterDto dto) {
-        Tenant tenant = findByEmailOrPhone(dto.email(), dto.phone())
+        Tenant tenant = findByPhone(dto.phone())
                 .filter(t -> sameNationalId(t.getNationalId(), dto.nationalId()))
+                .filter(t -> sameEmail(t.getEmail(), dto.email()))
                 .orElseThrow(() -> new ResourceNotFoundException(NO_MATCH));
 
         if (tenant.getPasswordHash() != null) {
@@ -98,19 +100,6 @@ public class TenantAccountService {
         return id.contains("@") ? tenants.findByEmailIgnoreCase(id) : findByPhone(id);
     }
 
-    private Optional<Tenant> findByEmailOrPhone(String email, String phone) {
-        if (email != null && !email.isBlank()) {
-            Optional<Tenant> byEmail = tenants.findByEmailIgnoreCase(email.trim());
-            if (byEmail.isPresent()) {
-                return byEmail;
-            }
-        }
-        if (phone != null && !phone.isBlank()) {
-            return findByPhone(phone);
-        }
-        return Optional.empty();
-    }
-
     // Phone numbers are stored as typed, so compare normalized forms.
     // A full scan is fine at this scale. Add a normalized column if the tenant count grows.
     private Optional<Tenant> findByPhone(String phone) {
@@ -121,6 +110,15 @@ public class TenantAccountService {
         return tenants.findAll().stream()
                 .filter(t -> Objects.equals(PhoneNormalizer.normalize(t.getPhone()), wanted))
                 .findFirst();
+    }
+
+    // If the landlord recorded an email, the registrant must give the same one.
+    // If the record has no email, any email (or none) is accepted.
+    private static boolean sameEmail(String stored, String given) {
+        if (stored == null || stored.isBlank()) {
+            return true;
+        }
+        return given != null && stored.trim().equalsIgnoreCase(given.trim());
     }
 
     private static boolean sameNationalId(String stored, String given) {
